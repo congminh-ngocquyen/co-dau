@@ -274,9 +274,10 @@ function drawEditor(snapshot) {
   const names = cover.querySelectorAll("#ten-cap-doi span:not(.amp)");
   fields.bride.value = names[0].textContent;
   fields.groom.value = names[1].textContent;
-  fields.date.value = cover.querySelector(".hero-date").dateTime;
-  fields.time.value = details.querySelector("#wedding-start").textContent;
-  fields.venue.value = details.querySelector(".venue").textContent;
+  const draft = details.querySelector("#tiec-cuoi").hasAttribute("data-event-draft");
+  fields.date.value = draft ? "" : cover.querySelector(".hero-date").dateTime;
+  fields.time.value = draft ? "" : details.querySelector("#wedding-start").textContent;
+  fields.venue.value = draft ? "" : details.querySelector(".venue").textContent;
   const address = details.querySelector(".event-address");
   fields.address.value = address.dataset.address || (address.textContent.startsWith("Đón khách lúc ") ? "" : address.textContent);
   fields.map.value = details.querySelector(".event-copy .actions a[href^='https://']")?.getAttribute("href") || "";
@@ -309,7 +310,7 @@ function drawEditor(snapshot) {
     row.className = "schedule-row";
     const time = item.querySelector("time");
     row.append(
-      index ? field("scheduleTime" + index, "Giờ", time.textContent, { type: "time" }) : document.createElement("span"),
+      index ? field("scheduleTime" + index, "Giờ", draft ? "" : time.textContent, { type: "time" }) : document.createElement("span"),
       field("scheduleLabel" + index, index ? "Hoạt động" : "Hoạt động lúc đón khách", item.querySelector("span").textContent)
     );
     if (!index) row.firstChild.textContent = "Giờ đón khách";
@@ -397,10 +398,11 @@ function buildInvitation(cover, details) {
   const pair = bride + " & " + groom;
   names[0].textContent = bride;
   names[1].textContent = groom;
-  cover.title = pair + " | Thiệp mời cưới";
-  details.title = pair + " | Chi tiết lễ cưới";
+  const side = cover.querySelector(".hero-label").dataset.invitationSide;
+  cover.title = pair + " | " + (side ? "Thiệp mời " + side : "Thiệp mời cưới");
+  details.title = pair + " | " + (side ? "Chi tiết tiệc cưới " + side : "Chi tiết lễ cưới");
   for (const page of [cover, details]) {
-    page.querySelector('meta[name="description"]').content = "Thiệp mời dự tiệc cưới " + bride + " và " + groom + " vào ngày " + dateText + ".";
+    page.querySelector('meta[name="description"]').content = "Thiệp mời dự tiệc cưới" + (side ? " " + side : "") + " của " + bride + " và " + groom + " vào ngày " + dateText + ".";
     page.querySelectorAll("img[alt]").forEach((image) => { image.alt = changeNames(image.alt); });
   }
   cover.querySelector('meta[property="og:title"]').content = cover.title;
@@ -415,7 +417,7 @@ function buildInvitation(cover, details) {
   } else if (imageAlt?.content.startsWith("Ảnh cưới của ")) {
     imageAlt.content = "Ảnh cưới của " + bride + " và " + groom;
   }
-  cover.querySelector(".hero-label").textContent = "Thiệp mời lễ cưới";
+  if (!side) cover.querySelector(".hero-label").textContent = "Thiệp mời lễ cưới";
   const coverDate = cover.querySelector(".hero-date");
   coverDate.dateTime = date;
   const [yyyy, mm, dd] = date.split("-");
@@ -458,6 +460,15 @@ function buildInvitation(cover, details) {
     card.querySelector(".photo-caption").textContent = changeNames(caption.value.trim());
   });
 
+  const event = details.querySelector("#tiec-cuoi");
+  if (event.hasAttribute("data-event-draft")) {
+    event.removeAttribute("data-event-draft");
+    details.querySelectorAll("[data-draft-hidden]").forEach((element) => {
+      element.hidden = false;
+      element.removeAttribute("data-draft-hidden");
+    });
+    event.querySelector(".event-copy .eyebrow").textContent = "Hẹn gặp bạn vào";
+  }
   const eventTitle = details.querySelector("#event-title");
   const eventDate = details.createElement("em");
   eventDate.textContent = dateText;
@@ -495,7 +506,7 @@ function buildInvitation(cover, details) {
   const calendarLines = [
     "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Thiep Cuoi//VI", "CALSCALE:GREGORIAN",
     "BEGIN:VEVENT", "UID:" + uid, "SEQUENCE:" + sequence, "DTSTAMP:" + stamp(new Date()),
-    "DTSTART:" + stamp(moment), "SUMMARY:" + ical("Tiệc cưới " + pair),
+    "DTSTART:" + stamp(moment), "SUMMARY:" + ical("Tiệc cưới " + (side ? side + " · " : "") + pair),
     "LOCATION:" + ical([value("venue"), value("address")].filter(Boolean).join(", ")),
     "END:VEVENT", "END:VCALENDAR", ""
   ];

@@ -345,7 +345,7 @@ function initGiftDialog() {
 function initDetails() {
   initGiftDialog();
   const countdown = document.querySelector(".countdown");
-  const weddingStart = Date.parse(document.querySelector("#wedding-start").dateTime);
+  const weddingStart = Date.parse(document.querySelector("#tiec-cuoi:not([data-event-draft]) #wedding-start")?.dateTime);
   if (Number.isFinite(weddingStart)) {
     const timer = countdown.querySelector(".countdown-grid");
     const fields = [...timer.querySelectorAll("[data-unit]")];
