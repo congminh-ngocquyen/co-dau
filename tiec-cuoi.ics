@@ -4,10 +4,11 @@ PRODID:-//Thiep Cuoi//VI
 CALSCALE:GREGORIAN
 BEGIN:VEVENT
 UID:9cd5ce65-9cc0-4f16-b137-34e63832a9eb@co-dau.thiep-cuoi.example
-SEQUENCE:0
-DTSTAMP:20261228T124549Z
-DTSTART:20261227T103000Z
-SUMMARY:Tiệc cưới nhà gái · Ngọc Quyên
-LOCATION:Địa điểm sẽ được cập nhật
+SEQUENCE:1
+DTSTAMP:20261228T125738Z
+DTSTART:20270102T110000Z
+SUMMARY:Tiệc cưới nhà gái · Ngọc Quyên & Công Minh
+LOCATION:Tại nhà chúng mình\, Thôn Thủ Trinh\, xã Lam Sơn\, tỉn
+ h Thanh Hóa
 END:VEVENT
 END:VCALENDAR
